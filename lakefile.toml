@@ -1,0 +1,22 @@
+name = "LargeTreesGraceful"
+defaultTargets = ["LargeTrees"]
+testDriver = "Tests"
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.19.0"
+
+# Dumas: "Almost all trees are graceful"
+[[require]]
+name = "RandomTrees"
+git = "https://github.com/udoj/almost-all-trees-are-graceful"
+rev = "f802a23ae583261450673d04e3463bec21570b2d"
+
+[[lean_lib]]
+name = "LargeTrees"
+
+[[lean_lib]]
+name = "Tests"
+srcDir = "test"
+roots = ["Axioms", "Statement"]
