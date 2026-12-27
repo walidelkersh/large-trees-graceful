@@ -68,7 +68,7 @@ lake build
 lake test
 ```
 
-The build takes about 40 minutes on a desktop computer with 16 threads. `lake test` fails unless the theorem
+The build takes about an hour on a desktop computer with 16 threads. `lake test` fails unless the theorem
 depends on the three standard axioms `propext`, `Classical.choice` and `Quot.sound` only.
 
 ## Credits
