@@ -26,11 +26,16 @@ theorem card_F3 : Fintype.card (FkF ⊕ Fin ((fkb 1000).n-1)) = 3168519 := by
   rw [Fintype.card_sum, Fintype.card_fin, h]
   simp only [Fintype.card_prod, Fintype.card_sum, Fintype.card_fin, Fintype.card_unit]
 
+/-- Stated for every bundle: with the numbers of `fkb 1000` filled in, the checker nanoda runs out of memory. -/
+theorem card_J_le {C F : Type} [Fintype C] (X : Fk C F) : Fintype.card X.J ≤ Fintype.card C + X.n := by
+  rw [Fintype.card_sum]
+  exact Nat.add_le_add_left ((Fintype.card_subtype_le _).trans_eq (Fintype.card_fin _)) _
+
 theorem b3_card : Fintype.card (fkb 1000).J + Fintype.card (FkF ⊕ Fin ((fkb 1000).n-1)) ≤ 10^7 := by
-  have h : (fkb 1000).n = 66*(24*(2*1000)) := rfl
-  have h1 : Fintype.card {p : Fin (fkb 1000).n // ¬ ∃ x, (fkb 1000).fl x = p} ≤ 66*(24*(2*1000)) := (Fintype.card_subtype_le _).trans_eq (by rw [Fintype.card_fin, h])
-  have h2 : Fintype.card FkC = 528 := by simp only [Fintype.card_prod, Fintype.card_sum, Fintype.card_fin, Fintype.card_unit]
-  rw [card_F3, Fintype.card_sum, h2]; omega
+  have h : Fintype.card FkC + (fkb 1000).n = 3168528 := by
+    have h2 : Fintype.card FkC = 528 := by simp only [Fintype.card_prod, Fintype.card_sum, Fintype.card_fin, Fintype.card_unit]
+    rw [h2]; rfl
+  exact (Nat.add_le_add ((card_J_le _).trans_eq h) card_F3.le).trans (by norm_num)
 
 theorem b3_lam0 : 0 ≤ (fkb 1000).bun.lam := by
   unfold Bun.lam; exact sum_nonneg fun i _ => div_nonneg (by split_ifs <;> norm_num) (Nat.cast_nonneg _)
