@@ -1,0 +1,58 @@
+name: Proof checks
+
+on:
+  push:
+    branches: [main]
+    paths: ["**.lean", lakefile.toml, lake-manifest.json, lean-toolchain, .github/workflows/proof_checks.yml]
+  workflow_dispatch:
+
+jobs:
+  leanchecker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v5
+      - uses: leanprover/lean-action@v1
+        env:
+          # Every thread loads Mathlib; the runner has 16 GB of memory.
+          LEAN_NUM_THREADS: "2"
+        with:
+          auto-config: false
+          use-mathlib-cache: true
+          build: true
+          leanchecker: true
+          leanchecker-args: LargeTrees Graceful
+
+  nanoda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v5
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          use-mathlib-cache: true
+          build: true
+      - name: Export the theorem and everything it uses
+        run: |
+          git clone -q https://github.com/leanprover/lean4export "$RUNNER_TEMP/lean4export"
+          git -C "$RUNNER_TEMP/lean4export" checkout -q bae5a4a9c1cddec1fd97a82907cb5be9da884b2d
+          (cd "$RUNNER_TEMP/lean4export" && lake build)
+          lake env "$RUNNER_TEMP/lean4export/.lake/build/bin/lean4export" LargeTrees.Main -- LargeTrees.large_trees_graceful > "$RUNNER_TEMP/theorem.ndjson"
+          ls -lh "$RUNNER_TEMP/theorem.ndjson"
+      - name: Check it with nanoda
+        run: |
+          git clone -q https://github.com/ammkrn/nanoda_lib "$RUNNER_TEMP/nanoda"
+          git -C "$RUNNER_TEMP/nanoda" checkout -q 7aa17cf6d5aca6a298db935f5a317076db2d1e25
+          cat > "$RUNNER_TEMP/nanoda.json" <<EOF
+          {
+            "export_file_path": "$RUNNER_TEMP/theorem.ndjson",
+            "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],
+            "unpermitted_axiom_hard_error": true,
+            "nat_extension": true,
+            "string_extension": true,
+            "pp_to_stdout": true,
+            "print_success_message": true
+          }
+          EOF
+          cargo run --release --manifest-path "$RUNNER_TEMP/nanoda/Cargo.toml" -- "$RUNNER_TEMP/nanoda.json"

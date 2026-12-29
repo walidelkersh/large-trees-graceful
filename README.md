@@ -68,8 +68,12 @@ lake build
 lake test
 ```
 
-The build takes about an hour on a desktop computer with 16 threads. `lake test` fails unless the theorem
-depends on the three standard axioms `propext`, `Classical.choice` and `Quot.sound` only.
+The build takes about an hour on a desktop computer with 16 threads. `lake test` fails if a theorem of
+the library depends on anything but the three standard axioms `propext`, `Classical.choice` and `Quot.sound`.
+
+GitHub also runs two [proof checks](.github/workflows/proof_checks.yml). `leanchecker` sends this library and [2]
+through Lean's kernel again. [nanoda](https://github.com/ammkrn/nanoda_lib), a separate checker written in Rust,
+checks the theorem and everything it uses, Mathlib included.
 
 ## Credits
 
